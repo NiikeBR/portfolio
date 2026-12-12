@@ -220,10 +220,10 @@ footer small{display:block;margin-top:60px;color:var(--mute);font-size:13px}
 {
 const P=[
  {tag:'Sistema interno · agência de viagens',t:'Radar de Reservas',
-  d:['Na loja da CVC onde trabalho, cada agente procurava datas à mão e usava alarmes no celular para não perder check-in. Criei este web app por iniciativa própria.'],
+  d:['Na agência de viagens franqueada onde trabalho, cada agente procurava datas à mão e usava alarmes no celular para não perder check-in. Criei este web app por iniciativa própria.'],
   li:['Acompanha mais de 200 reservas, usado por 5 pessoas da equipe','Avisa sobre check-in, voucher, documentos 45 dias antes e seguro viagem 30 dias antes','Painel e notificação no celular, multi-filial, com perfis de acesso e auditoria'],
   tech:['React 19 + Vite (PWA)','Java 21','Spring Boot','Spring Security (JWT)','PostgreSQL / Supabase','Web Push','Gmail API','Playwright'],
-  img:['img/radar-demo.webp'],still:'img/radar-painel.jpg',alt:['Radar de Reservas em uso: painel do dia, fila de lembretes e lista de reservas'],more:['img/radar-fila.jpg','img/radar-reservas.jpg'],pos:['70% center','center top','60% center'],moreAlt:['Lembrete de check-in na fila do dia, com dados borrados','Lista de reservas com filtros e status de cada viagem, com dados borrados'],note:'Telas reais do app em uso, com nomes, localizadores, recibos e loja borrados. Uso interno, sem link público.'},
+  img:['img/radar-demo.webp'],still:'img/radar-painel.jpg',alt:['Radar de Reservas em uso: painel do dia, fila de lembretes e lista de reservas'],more:['img/radar-fila.jpg','img/radar-reservas.jpg'],pos:['70% center','center top','60% center'],moreAlt:['Lembrete de check-in na fila do dia, com dados borrados','Lista de reservas com filtros e status de cada viagem, com dados borrados'],note:'Telas reais do app em uso, com nomes, localizadores, recibos e loja borrados. Uso interno, sem link público.',href:'radar/',hl:'Ler o estudo de caso',int:1},
  {tag:'Agente de IA · WhatsApp · NN Tech',t:'Agente de estoque e conteúdo para loja de veículos',
   d:['O lojista só conversa pelo WhatsApp, por texto ou áudio. O agente cuida do estoque e das redes sociais.'],
   li:['Cadastra ou dá baixa no veículo e pergunta só o que falta','Recorta o veículo das fotos, cobre as placas e monta vídeos verticais com preço e contato','Aprovação em duas etapas antes de publicar no Instagram e no Facebook pela API da Meta','Atende clientes com conversa natural e marca horário no Google Agenda'],
@@ -269,7 +269,7 @@ document.getElementById('list').innerHTML=P.map((p,g)=>`
   ${p.d.map(x=>`<p class="mute">${x}</p>`).join('')}
   ${p.li?`<ul>${p.li.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
   <div class="tech">${p.tech.map(x=>`<span>${x}</span>`).join('')}</div>
-  ${p.href?`<a class="link" href="${p.href}">${p.hl} ↗</a>`:''}
+  ${p.href?`<a class="link" href="${p.href}">${p.hl} ${p.int?'→':'↗'}</a>`:''}
   ${p.note?`<p class="note">${p.note}</p>`:''}
  </div>
 </article>`).join('');

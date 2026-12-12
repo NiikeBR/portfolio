@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estudo de caso: Radar de Reservas · Nicholas Thaylor</title>
+<meta name="description" content="Como um web app tirou o acompanhamento de reservas da memória de cada agente e colocou num lugar só, com avisos no celular. Estudo de caso de Nicholas Thaylor.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://niikebr.github.io/portfolio/radar/">
+<meta property="og:title" content="Estudo de caso: Radar de Reservas">
+<meta property="og:description" content="Web app que acompanha cada reserva de uma agência de viagens da venda até a volta do cliente, com avisos no celular.">
+<meta property="og:image" content="https://niikebr.github.io/portfolio/img/radar-painel.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0c0e;--bg2:#121419;--ink:#ecebe4;--mute:#a3a59f;--line:#262a31;--acc:#4d7bff;--acc2:#9db6ff;--sun:#ffd23f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.narrow{max-width:760px}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-stretch:118%;font-weight:850;line-height:1.02;margin:0;text-transform:uppercase;letter-spacing:-.01em}
+h1{font-size:clamp(40px,6.4vw,84px)}
+h2{font-size:clamp(28px,3.8vw,46px);margin-bottom:22px}
+h3{font-size:clamp(18px,1.8vw,22px);margin-bottom:8px}
+p{margin:0}
+p+p{margin-top:14px}
+.mute{color:var(--mute)}
+header{position:sticky;top:0;z-index:10;background:rgb(11 12 14/.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.logo{font-family:Archivo,sans-serif;font-stretch:118%;font-weight:850;font-size:18px;text-decoration:none;text-transform:uppercase}
+.logo b{color:var(--acc)}
+.back{text-decoration:none;color:var(--mute);font-size:15px;padding:10px 0}
+.back:hover,.back:focus-visible{color:var(--ink)}
+.hero{padding:clamp(48px,8vw,110px) 0 clamp(36px,5vw,60px)}
+.tag{display:inline-block;font-size:14px;font-weight:600;color:var(--acc2);margin-bottom:18px}
+.lead{font-size:clamp(18px,1.8vw,22px);color:var(--mute);max-width:46ch;margin-top:26px}
+.lead strong{color:var(--ink);font-weight:500}
+.shot{margin-top:clamp(36px,5vw,64px);perspective:1400px}
+.shot .tilt{transform-style:preserve-3d}
+.zoom{display:block;position:relative;width:100%;padding:0;border:0;background:none;border-radius:10px;cursor:zoom-in}
+.zoom img{width:100%;border-radius:10px;border:1px solid #2d323b;box-shadow:0 30px 70px rgb(0 0 0/.55);background:#101217;transition:filter .3s}
+.zoom::after{content:"";position:absolute;right:12px;bottom:12px;width:36px;height:36px;border-radius:99px;background:rgb(11 12 14/.78) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 2h4v4M6 14H2v-4M14 2 9 7M2 14l5-5'/%3E%3C/svg%3E") center/16px no-repeat;border:1px solid rgb(255 255 255/.18);transition:transform .25s,background-color .25s}
+.zoom:hover img{filter:brightness(1.08)}
+.zoom:hover::after{transform:scale(1.1);background-color:var(--acc)}
+.zoom:focus-visible{outline:2px solid var(--acc2);outline-offset:3px}
+.cap{font-size:14px;color:var(--mute);margin-top:12px}
+.figs{border-block:1px solid var(--line);background:var(--bg2)}
+.figs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.fig{padding:28px clamp(8px,2vw,24px);border-inline-start:1px solid var(--line)}
+.fig:first-child{border-inline-start:0;padding-inline-start:0}
+.fig b{display:block;font-family:Archivo,sans-serif;font-stretch:118%;font-weight:850;font-size:clamp(30px,4vw,48px);line-height:1}
+.fig span{display:block;color:var(--mute);font-size:14px;margin-top:8px}
+section.block{padding:clamp(56px,8vw,110px) 0;border-bottom:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,80px);align-items:start}
+.two.rev>:first-child{order:2}
+ul.dash{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+ul.dash li{padding-inline-start:22px;position:relative}
+ul.dash li::before{content:"";position:absolute;left:0;top:.75em;width:10px;height:2px;background:var(--acc)}
+.quote{border-left:3px solid var(--sun);padding:6px 0 6px 18px;margin-top:24px;color:var(--ink);font-size:18px}
+.flow{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;counter-reset:s;position:relative}
+.flow::before{content:"";position:absolute;left:0;right:0;top:19px;height:2px;background:linear-gradient(90deg,var(--acc),var(--sun))}
+.flow li{position:relative;padding:52px 14px 0 0}
+.flow li::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:0;width:40px;height:40px;border-radius:99px;background:var(--bg);border:2px solid var(--acc);display:grid;place-items:center;font-weight:600;font-size:15px}
+.flow b{display:block;font-family:Archivo,sans-serif;font-stretch:118%;font-weight:800;text-transform:uppercase;font-size:15px;line-height:1.15}
+.flow em{display:block;font-style:normal;color:var(--sun);font-size:13px;font-weight:600;margin:6px 0 4px}
+.flow span{display:block;color:var(--mute);font-size:14px;line-height:1.45}
+.screens{display:grid;gap:clamp(44px,6vw,80px);margin-top:44px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,36px);margin-top:34px}
+.grid3 div{border-top:2px solid var(--line);padding-top:16px}
+.grid3 p{color:var(--mute);font-size:15px}
+.res{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.res li{background:var(--bg2);padding:24px}
+.res b{display:block;font-family:Archivo,sans-serif;font-stretch:118%;font-weight:850;font-size:clamp(24px,2.6vw,32px);line-height:1.05;text-transform:uppercase;margin-bottom:8px}
+.res span{color:var(--mute);font-size:15px}
+table{width:100%;border-collapse:collapse;margin-top:26px;font-size:15px}
+th,td{text-align:left;padding:14px 12px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{width:30%;color:var(--acc2);font-weight:600}
+.time{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:14px}
+.time li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px}
+.time b{color:var(--sun);font-weight:600}
+.note{font-size:14px;color:var(--mute);margin-top:22px}
+footer{padding:clamp(60px,8vw,100px) 0 40px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:4px;transition:background .2s,border-color .2s}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{background:#3a67f0}
+.btn:not(.pri):hover{border-color:var(--ink)}
+.btn:focus-visible,.back:focus-visible,.logo:focus-visible{outline:2px solid var(--acc2);outline-offset:3px}
+footer small{display:block;margin-top:60px;color:var(--mute);font-size:13px}
+#lb{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:rgb(6 7 9/.95);color:var(--ink);overscroll-behavior:contain}
+#lb::backdrop{background:rgb(0 0 0/.7)}
+#lb[open]{display:grid;place-items:center}
+#lb figure{margin:0;display:grid;gap:14px;justify-items:center;padding:64px 76px 28px}
+#lbimg{display:block;max-width:min(1500px,calc(100vw - 152px));max-height:calc(100dvh - 150px);width:auto;height:auto;object-fit:contain;border-radius:8px;border:1px solid #2d323b;touch-action:pan-y pinch-zoom}
+#lb figcaption{font-size:14px;color:var(--mute);max-width:70ch;text-align:center;padding:0 12px}
+#lb button{position:absolute;width:48px;height:48px;border-radius:99px;border:1px solid #2d323b;background:rgb(20 22 27/.9);color:#fff;font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center}
+#lb button:hover,#lb button:focus-visible{background:var(--acc);outline:none}
+#lb .lbx{top:14px;right:14px}
+#lb .lbp{left:14px;top:50%;margin-top:-24px}
+#lb .lbn{right:14px;top:50%;margin-top:-24px}
+#lbc{position:absolute;top:28px;left:24px;font-size:13px;color:var(--mute)}
+.rv{opacity:0;transform:translateY(28px)}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+@media(max-width:960px){
+ .two,.two.rev{grid-template-columns:minmax(0,1fr)}.two.rev>:first-child{order:0}
+ .figs .wrap,.res{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fig:nth-child(3){border-inline-start:0;padding-inline-start:0}
+ .fig:nth-child(n+3){border-top:1px solid var(--line)}
+ .flow{grid-template-columns:minmax(0,1fr);gap:22px}
+ .flow::before{left:19px;right:auto;top:0;bottom:0;width:2px;height:auto;background:linear-gradient(180deg,var(--acc),var(--sun))}
+ .flow li{padding:0 0 0 58px;min-height:40px}
+ .grid3{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){.res{grid-template-columns:minmax(0,1fr)}.time li{grid-template-columns:minmax(0,1fr);gap:2px}th{width:38%}#lb figure{padding:64px 8px 84px}#lbimg{max-width:calc(100vw - 16px);max-height:calc(100dvh - 190px)}#lb .lbp,#lb .lbn{top:auto;bottom:16px;margin-top:0}#lb .lbp{left:calc(50% - 60px)}#lb .lbn{right:calc(50% - 60px)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <a class="logo" href="../">Nicholas <b>Thaylor</b></a>
+ <a class="back" href="../#projetos">← Voltar ao portfólio</a>
+</div></header>
+<main>
+<section class="hero"><div class="wrap">
+ <span class="tag rv">Estudo de caso · sistema interno de agência de viagens</span>
+ <h1 class="rv">Radar de Reservas</h1>
+ <p class="lead rv">Um web app que tirou o acompanhamento das reservas da memória de cada agente e colocou num lugar só. <strong>Da venda até a volta do cliente, o app avisa cada etapa no dia certo.</strong></p>
+ <div class="shot rv"><div class="tilt" id="tilt"><button type="button" class="zoom" data-i="0" aria-label="Ampliar imagem: painel do dia em uso"><img src="../img/radar-demo.webp" alt="Painel do dia do Radar de Reservas em uso" width="960" height="464"></button></div></div>
+ <p class="cap rv">Telas reais do app em uso. Nomes de clientes, localizadores, recibos e a marca da loja estão borrados.</p>
+</div></section>
+
+<section class="figs"><div class="wrap">
+ <div class="fig rv"><b>200+</b><span>reservas acompanhadas</span></div>
+ <div class="fig rv"><b>5</b><span>pessoas da equipe usando, gerência incluída</span></div>
+ <div class="fig rv"><b>7</b><span>etapas de cada viagem lembradas sozinhas</span></div>
+ <div class="fig rv"><b>~2 h</b><span>por semana poupadas por agente (minha estimativa)</span></div>
+</div></section>
+
+<section class="block"><div class="wrap two">
+ <div class="rv"><h2>O problema</h2></div>
+ <div class="rv">
+  <p>Trabalho como agente numa agência de viagens franqueada. A venda é só o começo: depois dela, cada reserva precisa de documentação conferida, voucher liberado e check-in feito na ida e na volta.</p>
+  <p>Não existia processo para isso. Cada agente tinha o seu jeito:</p>
+  <ul class="dash">
+   <li>filtrava um período de datas no sistema da operadora para ver quem viajava;</li>
+   <li>uns faziam isso todo dia, outros só na segunda-feira;</li>
+   <li>liberava os vouchers um a um, à mão;</li>
+   <li>colocava despertador no celular para lembrar do check-in.</li>
+  </ul>
+  <p class="quote">Um esquecimento vira cliente sem check-in, voucher atrasado ou viagem travada por documento vencido.</p>
+ </div>
+</div></section>
+
+<section class="block"><div class="wrap">
+ <h2 class="rv">A solução</h2>
+ <p class="mute rv" style="max-width:62ch">O agente cadastra a reserva na hora em que fecha a venda. A partir daí, o Radar calcula as datas de cada etapa e avisa no celular, no dia em que a tarefa abre, quem é o responsável e como resolver.</p>
+ <ol class="flow rv">
+  <li><b>Cadastro</b><em>Na venda</em><span>Produto, viagem e passageiros em 4 passos.</span></li>
+  <li><b>Documentação</b><em>45 dias antes</em><span>Conferir validade de documentos e passaporte.</span></li>
+  <li><b>Seguro viagem</b><em>30 dias antes</em><span>Oferecer a quem ainda não contratou.</span></li>
+  <li><b>Conferência</b><em>15 dias antes</em><span>Conferir a reserva e os horários dos voos.</span></li>
+  <li><b>Voucher</b><em>7 dias antes</em><span>Liberar e enviar os vouchers.</span></li>
+  <li><b>Check-in de ida</b><em>48 h antes</em><span>Fazer o check-in no prazo da companhia.</span></li>
+  <li><b>Check-in de volta</b><em>48 h antes da volta</em><span>Fechar a viagem sem pendência.</span></li>
+ </ol>
+</div></section>
+
+<section class="block"><div class="wrap">
+ <h2 class="rv">Como funciona no dia a dia</h2>
+ <div class="screens">
+  <div class="two rv">
+   <div><h3>Painel do dia</h3><p class="mute">Ao abrir o app, o agente vê quantas ações estão abertas, o que é crítico hoje, pendências vencidas, check-ins nas próximas 48 horas e voos da semana. Um relógio mundial mostra o horário nos destinos dos clientes, útil para check-in em outro fuso.</p></div>
+   <button type="button" class="zoom" data-i="1" aria-label="Ampliar imagem: painel do dia"><img src="../img/radar-painel.jpg" alt="Painel do dia com indicadores e relógio mundial dos destinos" loading="lazy"></button>
+  </div>
+  <div class="two rev rv">
+   <div><h3>Fila de lembretes</h3><p class="mute">Cada pendência aparece com o responsável, o horário em que abre e um passo a passo de como resolver. A linha do tempo mostra o que já foi feito e o que vem a seguir, e o agente marca como concluída.</p></div>
+   <button type="button" class="zoom" data-i="2" aria-label="Ampliar imagem: fila de lembretes"><img src="../img/radar-fila.jpg" alt="Lembrete de check-in na fila do dia, com linha do tempo da viagem" loading="lazy"></button>
+  </div>
+  <div class="two rv">
+   <div><h3>Todas as reservas</h3><p class="mute">Busca por nome, CPF, destino ou localizador, filtros prontos (pendência hoje, embarque em 7 dias, em viagem, passaporte pendente) e visão em bilhetes ou em tabela.</p></div>
+   <button type="button" class="zoom" data-i="3" aria-label="Ampliar imagem: lista de reservas"><img src="../img/radar-reservas.jpg" alt="Lista de reservas com busca, filtros e status de cada viagem" loading="lazy"></button>
+  </div>
+  <div class="two rev rv">
+   <div><h3>Cadastro em 4 passos</h3><p class="mute">Produto, viagem, passageiros e revisão, com prévia do bilhete ao lado. O tipo de produto (pacote, aéreo, hotel, circuito, serviços ou cruzeiro) define os campos e os lembretes. Se o cliente ainda não tem seguro, o app já agenda a oferta para 30 dias antes.</p></div>
+   <button type="button" class="zoom" data-i="4" aria-label="Ampliar imagem: cadastro de reserva"><img src="../img/radar-cadastro.jpg" alt="Formulário de nova reserva em 4 etapas, com prévia do bilhete" loading="lazy"></button>
+  </div>
+ </div>
+ <div class="grid3">
+  <div class="rv"><h3>Avisos onde o agente está</h3><p>Notificação no celular (o app é instalável como aplicativo) e por e-mail.</p></div>
+  <div class="rv"><h3>Equipe e turnos</h3><p>Cada agente registra horários, folgas e ausências, e recebe um resumo dos avisos do seu turno.</p></div>
+  <div class="rv"><h3>Perfis de acesso</h3><p>Agente, supervisor, gerente, gestor regional e administrador da rede, cada um vendo o que precisa.</p></div>
+ </div>
+</div></section>
+
+<section class="block"><div class="wrap two">
+ <div class="rv"><h2>Resultados</h2></div>
+ <div class="rv">
+  <ul class="res">
+   <li><b>200+ reservas</b><span>acompanhadas pelo app.</span></li>
+   <li><b>5 pessoas</b><span>da equipe usando no dia a dia, 4 agentes e a gerência.</span></li>
+   <li><b>~2 h por semana</b><span>poupadas por agente, perto de 10 h somando a equipe. Estimativa minha, ainda não medida.</span></li>
+   <li><b>1 processo</b><span>no lugar de cinco jeitos diferentes de controlar as viagens.</span></li>
+  </ul>
+  <p class="note">Ninguém precisa mais filtrar datas no sistema nem confiar em despertador: o app diz o que fazer, quando e por quem.</p>
+ </div>
+</div></section>
+
+<section class="block"><div class="wrap two">
+ <div class="rv"><h2>Feito para crescer</h2></div>
+ <div class="rv">
+  <p>O app nasceu para uma loja, mas a estrutura já comporta uma rede inteira: filiais cadastradas por código, regionais e perfis por nível. Um franqueado com cinco lojas na região já mostrou interesse em usar.</p>
+  <p>O próximo passo é levar o Radar para outras lojas da rede.</p>
+ </div>
+</div></section>
+
+<section class="block"><div class="wrap two">
+ <div class="rv"><h2>Meu papel e tecnologias</h2></div>
+ <div class="rv">
+  <p>Fiz de ponta a ponta: identifiquei o problema na rotina da loja, desenhei o fluxo de avisos a partir do que os agentes faziam à mão, construí o app com apoio de IA e acompanhei a adoção pela equipe.</p>
+  <table>
+   <tr><th>Front-end</th><td>React 19 com Vite, instalável no celular como PWA</td></tr>
+   <tr><th>Back-end</th><td>Java 21 com Spring Boot, API REST documentada em OpenAPI</td></tr>
+   <tr><th>Banco de dados</th><td>PostgreSQL no Supabase, migrações com Flyway</td></tr>
+   <tr><th>Notificações</th><td>Web Push no celular e e-mail pela Gmail API</td></tr>
+   <tr><th>Segurança</th><td>Login com JWT, perfis de acesso por papel, documentos cifrados no banco</td></tr>
+   <tr><th>Hospedagem</th><td>Cloudflare Pages, Render com Docker e um Cloudflare Worker, em planos gratuitos</td></tr>
+   <tr><th>Qualidade</th><td>Testes de interface com Playwright e GitHub Actions com lint, testes, build e auditoria de dependências</td></tr>
+   <tr><th>IA no desenvolvimento</th><td>Claude Code</td></tr>
+  </table>
+  <ul class="time">
+   <li><b>8 set 2026</b><span>Primeira versão do código.</span></li>
+   <li><b>12 set 2026</b><span>Hospedagem do piloto configurada.</span></li>
+   <li><b>23 nov 2026</b><span>Versão para rede, com filiais por código e regionais.</span></li>
+  </ul>
+ </div>
+</div></section>
+</main>
+<footer><div class="wrap">
+ <h2 class="rv">Quer algo assim na sua operação?</h2>
+ <p class="mute rv" style="max-width:56ch">Busco uma vaga remota em automação e IA. Gosto de pegar um processo que depende da memória das pessoas e transformar em algo que a equipe usa de verdade.</p>
+ <div class="ctas rv">
+  <a class="btn pri" href="https://www.linkedin.com/in/nicholas-thaylor">Falar no LinkedIn ↗</a>
+  <a class="btn" href="../#projetos">Ver outros projetos</a>
+ </div>
+ <small>Nicholas Thaylor · Fundador da NN Tech · Uso interno, sem link público do app.</small>
+</div></footer>
+<dialog id="lb" aria-label="Imagem ampliada">
+ <span id="lbc"></span>
+ <figure><img id="lbimg" alt=""><figcaption id="lbcap"></figcaption></figure>
+ <button type="button" class="lbp" aria-label="Imagem anterior">&#8249;</button>
+ <button type="button" class="lbn" aria-label="Próxima imagem">&#8250;</button>
+ <button type="button" class="lbx" aria-label="Fechar">&#215;</button>
+</dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const Z=[...document.querySelectorAll('.zoom')].map(b=>{const i=b.querySelector('img');return{s:i.getAttribute('src'),a:i.alt}});
+if(reduce){const h=document.querySelector('.hero .zoom img');h.src='../img/radar-painel.jpg';Z[0].s='../img/radar-painel.jpg'}
+const lb=document.getElementById('lb'),li=document.getElementById('lbimg'),lc=document.getElementById('lbcap'),ln=document.getElementById('lbc'),bp=lb.querySelector('.lbp'),bn=lb.querySelector('.lbn');
+let ci=0,last=null,sx=null,sy=0,swiped=false;
+const show=()=>{const x=Z[ci];li.src=x.s;li.alt=x.a;lc.textContent=x.a;ln.textContent=`${ci+1} / ${Z.length}`;if(window.gsap&&!reduce)gsap.fromTo(li,{opacity:0,scale:.96},{opacity:1,scale:1,duration:.35,ease:'power3.out'})};
+const go=d=>{ci=(ci+d+Z.length)%Z.length;show()};
+document.querySelectorAll('.zoom').forEach(b=>b.addEventListener('click',()=>{ci=+b.dataset.i;last=b;show();lb.showModal();document.documentElement.style.overflow='hidden'}));
+lb.querySelector('.lbx').addEventListener('click',()=>lb.close());
+bp.addEventListener('click',e=>{e.stopPropagation();go(-1)});
+bn.addEventListener('click',e=>{e.stopPropagation();go(1)});
+lb.addEventListener('click',e=>{if(swiped){swiped=false;return}if(e.target===lb||e.target.tagName==='FIGURE'||e.target===ln)lb.close()});
+lb.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}if(e.key==='ArrowRight'){e.preventDefault();go(1)}});
+lb.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;swiped=false});
+lb.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){swiped=true;go(dx<0?1:-1)}sx=null});
+lb.addEventListener('close',()=>{document.documentElement.style.overflow='';li.removeAttribute('src');if(last)last.focus({preventScroll:true})});
+if(window.gsap&&!reduce){
+ gsap.registerPlugin(ScrollTrigger);
+ gsap.utils.toArray('.rv').forEach(el=>gsap.to(el,{opacity:1,y:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 90%'}}));
+ gsap.fromTo('#tilt',{rotateX:18,rotateY:-8,scale:.94},{rotateX:0,rotateY:0,scale:1,ease:'none',scrollTrigger:{trigger:'.shot',start:'top bottom',end:'center center',scrub:true}});
+ gsap.from('.flow li',{opacity:0,y:20,stagger:.08,duration:.6,ease:'power3.out',scrollTrigger:{trigger:'.flow',start:'top 85%'}});
+}else{document.querySelectorAll('.rv').forEach(e=>{e.style.opacity=1;e.style.transform='none'})}
+}
+</script>
+</body>
+</html>
