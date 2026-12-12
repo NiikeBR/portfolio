@@ -75,11 +75,28 @@ section.block{padding:clamp(60px,9vw,120px) 0}
 .proj:nth-child(even) .media{order:2}
 .media{position:relative;perspective:1200px}
 .media .tilt{transform-style:preserve-3d;transition:transform .3s ease-out}
-.media img{width:100%;border-radius:8px;border:1px solid #2d323b;box-shadow:0 24px 50px rgb(0 0 0/.5)}
+.media img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid #2d323b;box-shadow:0 24px 50px rgb(0 0 0/.5);background:#101217;transition:filter .3s}
 .media .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.media .pair img:last-child{transform:translateY(28px)}
 .media .pair.more{margin-top:12px}
-.media .pair.more img:last-child{transform:none}
+.zoom{display:block;position:relative;width:100%;padding:0;border:0;background:none;border-radius:8px;cursor:zoom-in;color:#fff}
+.zoom::after{content:"";position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:99px;background:rgb(11 12 14/.78) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 2h4v4M6 14H2v-4M14 2 9 7M2 14l5-5'/%3E%3C/svg%3E") center/16px no-repeat;border:1px solid rgb(255 255 255/.18);transition:transform .25s,background-color .25s}
+.zoom:hover img{filter:brightness(1.08)}
+.zoom:hover::after{transform:scale(1.1);background-color:var(--acc)}
+.zoom:focus-visible{outline:2px solid var(--acc2);outline-offset:3px}
+#lb{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:rgb(6 7 9/.95);color:var(--ink);overscroll-behavior:contain}
+#lb::backdrop{background:rgb(0 0 0/.7)}
+#lb[open]{display:grid;place-items:center}
+#lb figure{margin:0;display:grid;gap:14px;justify-items:center;padding:64px 76px 28px}
+#lbimg{display:block;max-width:min(1500px,calc(100vw - 152px));max-height:calc(100dvh - 150px);width:auto;height:auto;object-fit:contain;border-radius:8px;border:1px solid #2d323b;box-shadow:0 30px 80px rgb(0 0 0/.6);touch-action:pan-y}
+#lb figcaption{font-size:14px;color:var(--mute);max-width:70ch;text-align:center;padding:0 12px}
+#lb button{position:absolute;width:48px;height:48px;border-radius:99px;border:1px solid #2d323b;background:rgb(20 22 27/.9);color:#fff;font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:background-color .2s}
+#lb button:hover,#lb button:focus-visible{background:var(--acc);outline:none}
+#lb .lbx{top:14px;right:14px}
+#lb .lbp{left:14px;top:50%;margin-top:-24px}
+#lb .lbn{right:14px;top:50%;margin-top:-24px}
+#lb [hidden]{display:none}
+#lbc{position:absolute;top:28px;left:24px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+@media(max-width:700px){#lb figure{padding:64px 8px 84px}#lbimg{max-width:calc(100vw - 16px);max-height:calc(100dvh - 190px)}#lb .lbp,#lb .lbn{top:auto;bottom:16px;margin-top:0}#lb .lbp{left:calc(50% - 60px)}#lb .lbn{right:calc(50% - 60px)}}
 .tag{display:inline-block;font-size:13px;font-weight:600;color:var(--acc2);margin-bottom:14px}
 .proj h3{margin-bottom:16px}
 .proj p+p{margin-top:12px}
@@ -190,6 +207,13 @@ footer small{display:block;margin-top:60px;color:var(--mute);font-size:13px}
  <small>Nicholas Thaylor · Fundador da NN Tech · Análise e Desenvolvimento de Sistemas na UniCesumar</small>
 </div></footer>
 
+<dialog id="lb" aria-label="Imagem ampliada">
+ <span id="lbc"></span>
+ <figure><img id="lbimg" alt=""><figcaption id="lbcap"></figcaption></figure>
+ <button type="button" class="lbp" aria-label="Imagem anterior">&#8249;</button>
+ <button type="button" class="lbn" aria-label="Próxima imagem">&#8250;</button>
+ <button type="button" class="lbx" aria-label="Fechar">&#215;</button>
+</dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
@@ -199,38 +223,46 @@ const P=[
   d:['Na loja da CVC onde trabalho, cada agente procurava datas à mão e usava alarmes no celular para não perder check-in. Criei este web app por iniciativa própria.'],
   li:['Acompanha mais de 200 reservas, usado por 5 pessoas da equipe','Avisa sobre check-in, voucher, documentos 45 dias antes e seguro viagem 30 dias antes','Painel e notificação no celular, multi-filial, com perfis de acesso e auditoria'],
   tech:['React 19 + Vite (PWA)','Java 21','Spring Boot','Spring Security (JWT)','PostgreSQL / Supabase','Web Push','Gmail API','Playwright'],
-  img:['img/radar-demo.webp'],still:'img/radar-painel.jpg',alt:['Radar de Reservas em uso: painel do dia, fila de lembretes e lista de reservas'],more:['img/radar-fila.jpg','img/radar-reservas.jpg'],moreAlt:['Lembrete de check-in na fila do dia, com dados borrados','Lista de reservas com filtros e status de cada viagem, com dados borrados'],note:'Telas reais do app em uso, com nomes, localizadores, recibos e loja borrados. Uso interno, sem link público.'},
+  img:['img/radar-demo.webp'],still:'img/radar-painel.jpg',alt:['Radar de Reservas em uso: painel do dia, fila de lembretes e lista de reservas'],more:['img/radar-fila.jpg','img/radar-reservas.jpg'],pos:['70% center','center top','60% center'],moreAlt:['Lembrete de check-in na fila do dia, com dados borrados','Lista de reservas com filtros e status de cada viagem, com dados borrados'],note:'Telas reais do app em uso, com nomes, localizadores, recibos e loja borrados. Uso interno, sem link público.'},
  {tag:'Agente de IA · WhatsApp · NN Tech',t:'Agente de estoque e conteúdo para loja de veículos',
   d:['O lojista só conversa pelo WhatsApp, por texto ou áudio. O agente cuida do estoque e das redes sociais.'],
   li:['Cadastra ou dá baixa no veículo e pergunta só o que falta','Recorta o veículo das fotos, cobre as placas e monta vídeos verticais com preço e contato','Aprovação em duas etapas antes de publicar no Instagram e no Facebook pela API da Meta','Atende clientes com conversa natural e marca horário no Google Agenda'],
   tech:['TypeScript','Node.js','Claude API','Claude Code','Gemini','ffmpeg','BiRefNet','Meta Graph API'],
-  img:['img/bot-pedido.jpg'],alt:['Lojista manda "Carro novo" no WhatsApp, o agente pede fotos, modelo, ano e preço, e confirma os dados do Corolla'],more:['img/bot-arte.jpg','img/bot-vendido.jpg'],moreAlt:['Arte pronta do Corolla com preço e legenda, e o pedido de aprovação antes de publicar','Lojista manda "Corsa vendido", o agente pergunta o formato e devolve a arte de vendido para aprovar'],note:'Prints reais do agente em uso: o lojista pede pelo WhatsApp e recebe a arte pronta para aprovar. Nome do cliente, telefone e nome da loja borrados.'},
+  img:['img/bot-pedido.jpg'],alt:['Lojista manda "Carro novo" no WhatsApp, o agente pede fotos, modelo, ano e preço, e confirma os dados do Corolla'],more:['img/bot-arte.jpg','img/bot-vendido.jpg'],pos:['center top','left top','center top'],moreAlt:['Arte pronta do Corolla com preço e legenda, e o pedido de aprovação antes de publicar','Lojista manda "Corsa vendido", o agente pergunta o formato e devolve a arte de vendido para aprovar'],note:'Prints reais do agente em uso: o lojista pede pelo WhatsApp e recebe a arte pronta para aprovar. Nome do cliente, telefone e nome da loja borrados.'},
  {tag:'Site interativo · motion design e 3D',t:'Site da NN Tech',
   d:['Site da minha empresa com 3D em tempo real: um notebook modelado que abre e se desmonta conforme a rolagem, animações em todas as seções e versão em inglês. Os vídeos de divulgação são motion graphics feitos em código.'],
   tech:['Next.js','Three.js','React Three Fiber','GSAP ScrollTrigger','Lenis','Remotion','Claude Code'],
-  img:['img/nntech-hero.jpg','img/nntech-3d.jpg'],alt:['Abertura do site da NN Tech com notebook 3D fechado','Notebook 3D desmontado peça por peça'],href:'https://nntecnologia.com',hl:'Abrir nntecnologia.com'},
+  pos:['left center','right center'],img:['img/nntech-hero.jpg','img/nntech-3d.jpg'],alt:['Abertura do site da NN Tech com notebook 3D fechado','Notebook 3D desmontado peça por peça'],href:'https://nntecnologia.com',hl:'Abrir nntecnologia.com'},
  {tag:'Site e painel administrativo',t:'Faculdade Unifac',
   d:['Site institucional com painel para a equipe publicar cursos, notícias, eventos e o vestibular sem depender de programador. Testado para acessibilidade.'],
   tech:['Next.js 16','Payload CMS 3','PostgreSQL','Tailwind CSS 4','TypeScript','Vitest','Playwright','axe-core'],
-  img:['img/unifac.jpg'],alt:['Página inicial do site da Unifac'],href:'https://unifac.com.br',hl:'Abrir unifac.com.br'},
+  pos:['center top'],img:['img/unifac.jpg'],alt:['Página inicial do site da Unifac'],href:'https://unifac.com.br',hl:'Abrir unifac.com.br'},
  {tag:'Site institucional',t:'Colégio Legacy',
   d:['Site de escola de ensino fundamental focado em matrícula: agendamento de visita e contato direto pelo WhatsApp.'],
   tech:['HTML','CSS','JavaScript'],
-  img:['img/legacy.jpg'],alt:['Página inicial do site do Colégio Legacy'],href:'https://colegiolegacy.com',hl:'Abrir colegiolegacy.com'}
+  pos:['center top'],img:['img/legacy.jpg'],alt:['Página inicial do site do Colégio Legacy'],href:'https://colegiolegacy.com',hl:'Abrir colegiolegacy.com'}
 ];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const media=p=>{
- if(p.more){
-  const main=`<img src="${RM&&p.still?p.still:p.img[0]}" alt="${p.alt[0]}" loading="lazy">`;
-  return main+`<div class="pair more">${p.more.map((s,i)=>`<img src="${s}" alt="${p.moreAlt[i]}" loading="lazy">`).join('')}</div>`;
- }
- if(!p.img.length) return `<div class="wait"><div><b>${p.wait[0]}</b><span>${p.wait[1]}</span></div></div>`;
- const im=p.img.map((s,i)=>`<img src="${s}" alt="${p.alt[i]||p.alt[0]}" loading="lazy">`).join('');
- return p.img.length>1?`<div class="pair">${im}</div>`:im;
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const G=[];
+const norm=p=>{
+ if(!p.img.length) return [];
+ const a=p.more?[{s:p.img[0],a:p.alt[0]},...p.more.map((s,i)=>({s,a:p.moreAlt[i]}))]:p.img.map((s,i)=>({s,a:p.alt[i]||p.alt[0]}));
+ if(RM&&p.still) a[0].s=p.still;
+ a.forEach((x,i)=>x.pos=(p.pos&&p.pos[i])||'center');
+ return a;
 };
-document.getElementById('list').innerHTML=P.map(p=>`
+const fig=(x,g,i)=>`<button type="button" class="zoom" data-g="${g}" data-i="${i}" aria-label="Ampliar imagem: ${esc(x.a)}"><img src="${x.s}" alt="${esc(x.a)}" loading="lazy" style="object-position:${x.pos}"></button>`;
+const media=(p,g)=>{
+ const ims=G[g]=norm(p);
+ if(!ims.length) return `<div class="wait"><div><b>${p.wait[0]}</b><span>${p.wait[1]}</span></div></div>`;
+ if(ims.length===1) return fig(ims[0],g,0);
+ if(ims.length===2) return `<div class="pair">${ims.map((x,i)=>fig(x,g,i)).join('')}</div>`;
+ return fig(ims[0],g,0)+`<div class="pair more">${ims.slice(1).map((x,i)=>fig(x,g,i+1)).join('')}</div>`;
+};
+document.getElementById('list').innerHTML=P.map((p,g)=>`
 <article class="proj">
- <div class="media rv"><div class="tilt">${media(p)}</div></div>
+ <div class="media rv"><div class="tilt">${media(p,g)}</div></div>
  <div class="card rv">
   <span class="tag">${p.tag}</span>
   <h3>${p.t}</h3>
@@ -243,6 +275,22 @@ document.getElementById('list').innerHTML=P.map(p=>`
 </article>`).join('');
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+{
+ const lb=document.getElementById('lb'),li=document.getElementById('lbimg'),lc=document.getElementById('lbcap'),ln=document.getElementById('lbc'),bp=lb.querySelector('.lbp'),bn=lb.querySelector('.lbn');
+ let cg=0,ci=0,last=null,sx=null,sy=0,swiped=false;
+ const show=()=>{const g=G[cg],x=g[ci];li.src=x.s;li.alt=x.a;lc.textContent=x.a;ln.textContent=g.length>1?`${ci+1} / ${g.length}`:'';bp.hidden=bn.hidden=g.length<2;
+  if(window.gsap&&!reduce)gsap.fromTo(li,{opacity:0,scale:.96},{opacity:1,scale:1,duration:.35,ease:'power3.out'})};
+ const go=d=>{const n=G[cg].length;if(n<2)return;ci=(ci+d+n)%n;show()};
+ document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('.zoom');if(!b)return;cg=+b.dataset.g;ci=+b.dataset.i;last=b;show();lb.showModal();document.documentElement.style.overflow='hidden'});
+ lb.querySelector('.lbx').addEventListener('click',()=>lb.close());
+ bp.addEventListener('click',e=>{e.stopPropagation();go(-1)});
+ bn.addEventListener('click',e=>{e.stopPropagation();go(1)});
+ lb.addEventListener('click',e=>{if(swiped){swiped=false;return}if(e.target===lb||e.target.tagName==='FIGURE'||e.target===ln)lb.close()});
+ lb.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}if(e.key==='ArrowRight'){e.preventDefault();go(1)}});
+ lb.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;swiped=false});
+ lb.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){swiped=true;go(dx<0?1:-1)}sx=null});
+ lb.addEventListener('close',()=>{document.documentElement.style.overflow='';li.removeAttribute('src');if(last)last.focus({preventScroll:true})});
+}
 if(window.gsap&&!reduce){
  gsap.registerPlugin(ScrollTrigger);
  gsap.utils.toArray('.rv').forEach(el=>gsap.to(el,{opacity:1,y:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%'}}));
