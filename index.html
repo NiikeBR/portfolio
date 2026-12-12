@@ -78,6 +78,8 @@ section.block{padding:clamp(60px,9vw,120px) 0}
 .media img{width:100%;border-radius:8px;border:1px solid #2d323b;box-shadow:0 24px 50px rgb(0 0 0/.5)}
 .media .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .media .pair img:last-child{transform:translateY(28px)}
+.media .pair.more{margin-top:12px}
+.media .pair.more img:last-child{transform:none}
 .tag{display:inline-block;font-size:13px;font-weight:600;color:var(--acc2);margin-bottom:14px}
 .proj h3{margin-bottom:16px}
 .proj p+p{margin-top:12px}
@@ -141,7 +143,7 @@ footer small{display:block;margin-top:60px;color:var(--mute);font-size:13px}
  </div>
  <div class="stage" id="stage"><div class="stack" id="stack">
   <img src="img/unifac.jpg" alt="Página inicial do site da Unifac">
-  <img src="img/radar.jpg" alt="Painel do Radar de Reservas com dados fictícios">
+  <img src="img/radar-painel.jpg" alt="Painel do dia do Radar de Reservas">
   <img src="img/nntech-3d.jpg" alt="Notebook em 3D desmontado no site da NN Tech">
  </div></div>
 </div></section>
@@ -197,7 +199,7 @@ const P=[
   d:['Na loja da CVC onde trabalho, cada agente procurava datas à mão e usava alarmes no celular para não perder check-in. Criei este web app por iniciativa própria.'],
   li:['Acompanha mais de 200 reservas, usado por 5 pessoas da equipe','Avisa sobre check-in, voucher, documentos 45 dias antes e seguro viagem 30 dias antes','Painel e notificação no celular, multi-filial, com perfis de acesso e auditoria'],
   tech:['React 19 + Vite (PWA)','Java 21','Spring Boot','Spring Security (JWT)','PostgreSQL / Supabase','Web Push','Gmail API','Playwright'],
-  img:['img/radar.jpg'],alt:['Painel do Radar de Reservas com dados fictícios'],note:'Imagem com dados fictícios. Uso interno, sem link público. Mais telas em breve.'},
+  img:['img/radar-demo.webp'],still:'img/radar-painel.jpg',alt:['Radar de Reservas em uso: painel do dia, fila de lembretes e lista de reservas'],more:['img/radar-fila.jpg','img/radar-reservas.jpg'],moreAlt:['Lembrete de check-in na fila do dia, com dados borrados','Lista de reservas com filtros e status de cada viagem, com dados borrados'],note:'Telas reais do app em uso, com nomes, localizadores, recibos e loja borrados. Uso interno, sem link público.'},
  {tag:'Agente de IA · WhatsApp · NN Tech',t:'Agente de estoque e conteúdo para loja de veículos',
   d:['O lojista só conversa pelo WhatsApp, por texto ou áudio. O agente cuida do estoque e das redes sociais.'],
   li:['Cadastra ou dá baixa no veículo e pergunta só o que falta','Recorta o veículo das fotos, cobre as placas e monta vídeos verticais com preço e contato','Aprovação em duas etapas antes de publicar no Instagram e no Facebook pela API da Meta','Atende clientes com conversa natural e marca horário no Google Agenda'],
@@ -216,7 +218,12 @@ const P=[
   tech:['HTML','CSS','JavaScript'],
   img:['img/legacy.jpg'],alt:['Página inicial do site do Colégio Legacy'],href:'https://colegiolegacy.com',hl:'Abrir colegiolegacy.com'}
 ];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const media=p=>{
+ if(p.more){
+  const main=`<img src="${RM&&p.still?p.still:p.img[0]}" alt="${p.alt[0]}" loading="lazy">`;
+  return main+`<div class="pair more">${p.more.map((s,i)=>`<img src="${s}" alt="${p.moreAlt[i]}" loading="lazy">`).join('')}</div>`;
+ }
  if(!p.img.length) return `<div class="wait"><div><b>${p.wait[0]}</b><span>${p.wait[1]}</span></div></div>`;
  const im=p.img.map((s,i)=>`<img src="${s}" alt="${p.alt[i]||p.alt[0]}" loading="lazy">`).join('');
  return p.img.length>1?`<div class="pair">${im}</div>`:im;
